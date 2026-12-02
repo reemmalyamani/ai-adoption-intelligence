@@ -1,0 +1,197 @@
+
+from pathlib import Path
+
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+from analysis_functions import (
+    load_data,
+    clean_data,
+    analyze_experience,
+    AdoptionAnalysis
+)
+
+BASE = Path(__file__).resolve().parent
+DATA = BASE / "data"
+OUTPUTS = BASE / "outputs"
+FIGURES = BASE / "visualizations"
+
+OUTPUTS.mkdir(exist_ok=True)
+FIGURES.mkdir(exist_ok=True)
+
+sns.set_theme(style="whitegrid", palette="deep")
+
+
+def save_chart(filename):
+    plt.tight_layout()
+    plt.savefig(
+        FIGURES / filename,
+        dpi=300,
+        bbox_inches="tight"
+    )
+    plt.close()
+
+
+def main():
+
+    # Load and clean data
+    df = load_data(DATA / "survey_results_public.csv")
+    data = clean_data(df)
+
+    print("Original records:", len(df))
+    print("Cleaned records:", len(data))
+
+    print("\nMissing values:")
+    print(data.isna().sum())
+
+    data.to_csv(DATA / "cleaned_data.csv", index=False)
+
+    # Object-oriented analysis
+    analysis = AdoptionAnalysis(data)
+    results = analysis.run()
+
+    overall = results["overall"]
+    experience = results["experience"]
+    roles = results["role"]
+
+    print("\nOverall AI Adoption (%):")
+    print(overall)
+
+    print("\nAdoption by Experience (%):")
+    print(experience)
+
+    print("\nAdoption by Developer Role (%):")
+    print(roles)
+
+    # Export analytical results
+    overall.to_csv(OUTPUTS / "overall_adoption.csv")
+    experience.to_csv(OUTPUTS / "adoption_by_experience.csv")
+    roles.to_csv(OUTPUTS / "adoption_by_role.csv")
+
+    # NumPy analysis
+    stats = analyze_experience(data)
+
+    print("\nNumPy Numerical Analysis:")
+    for key, value in stats.items():
+        print(key, ":", value)
+
+    correlation = pd.DataFrame(
+        stats["correlation"],
+        index=["Total Experience", "Professional Experience"],
+        columns=["Total Experience", "Professional Experience"]
+    )
+
+    correlation.to_csv(OUTPUTS / "correlation_matrix.csv")
+
+    # Chart 1: Overall AI adoption
+    plt.figure(figsize=(10, 6))
+
+    ax = sns.barplot(
+        x=overall.values,
+        y=overall.index,
+        color="#4679A8"
+    )
+
+    ax.bar_label(
+        ax.containers[0], fmt="%.1f%%", padding=4
+    )
+
+    plt.title("AI Tool Adoption Among Software Developers")
+    plt.xlabel("Percentage of valid responses (%)")
+    plt.ylabel("")
+    plt.xlim(0, 105)
+
+    save_chart("01_ai_adoption.png")
+
+    # Chart 2: Adoption by experience
+    experience.plot(
+        kind="bar",
+        stacked=True,
+        figsize=(11, 6),
+        colormap="Set2"
+    )
+
+    plt.title("AI Adoption by Programming Experience")
+    plt.xlabel("Experience Group")
+    plt.ylabel("Percentage (%)")
+    plt.xticks(rotation=0)
+    plt.legend(bbox_to_anchor=(1.02, 1), loc="upper left")
+
+    save_chart("02_adoption_by_experience.png")
+
+    # Chart 3: Adoption by developer role
+    role_counts = data.dropna(
+        subset=["DevType", "AISelect"]
+    )["DevType"].value_counts()
+
+    eligible_roles = role_counts[
+        role_counts >= 100
+    ].index
+
+    top_roles = (
+        roles.loc[roles.index.intersection(eligible_roles), "Yes"]
+        .nlargest(10)
+        .sort_values()
+    )
+
+    if not top_roles.empty:
+        plt.figure(figsize=(11, 7))
+
+        ax = sns.barplot(
+            x=top_roles.values,
+            y=top_roles.index,
+            color="#4679A8"
+        )
+
+        ax.bar_label(
+            ax.containers[0], fmt="%.1f%%", padding=4
+        )
+
+        plt.title("Top Developer Roles by AI Adoption")
+        plt.xlabel("Current AI users (%)")
+        plt.ylabel("Developer Role")
+        plt.xlim(0, 105)
+
+        save_chart("03_adoption_by_role.png")
+
+    # Chart 4: Experience distribution
+    plt.figure(figsize=(10, 6))
+
+    sns.histplot(
+        data=data,
+        x="YearsCode",
+        bins=25,
+        color="#4679A8"
+    )
+
+    plt.title("Distribution of Programming Experience")
+    plt.xlabel("Years of Programming Experience")
+    plt.ylabel("Number of Developers")
+
+    save_chart("04_experience_distribution.png")
+
+    # Chart 5: Correlation heatmap
+    plt.figure(figsize=(7, 5))
+
+    sns.heatmap(
+        correlation,
+        annot=True,
+        fmt=".2f",
+        cmap="Blues",
+        vmin=-1,
+        vmax=1,
+        square=True
+    )
+
+    plt.title("Programming Experience Correlation")
+
+    save_chart("05_correlation_heatmap.png")
+
+    print("\nAnalysis completed successfully.")
+    print("Results saved in outputs/")
+    print("Charts saved in visualizations/")
+
+
+if __name__ == "__main__":
+    main()

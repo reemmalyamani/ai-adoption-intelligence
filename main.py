@@ -9,7 +9,8 @@ from analysis_functions import (
     load_data,
     clean_data,
     analyze_experience,
-    AdoptionAnalysis
+    AdoptionAnalysis,
+    PerceptionAnalysis
 )
 
 BASE = Path(__file__).resolve().parent
@@ -39,6 +40,23 @@ def main():
     df = load_data(DATA / "survey_results_public.csv")
     data = clean_data(df)
 
+    # Initialize and run the adoption and perception analyses
+    adoption_analysis = AdoptionAnalysis(data)
+    perception_analysis = PerceptionAnalysis(data)
+
+    adoption_results = adoption_analysis.run()
+    perception_results = perception_analysis.run()
+
+    # Display AI perception analysis results
+    print("\nOverall AI Sentiment:")
+    print(perception_results["sentiment"])
+
+    print("\nPerceived AI Accuracy:")
+    print(perception_results["accuracy"])
+
+    print("\nSentiment by Accuracy:")
+    print(perception_results["relationship"])
+    
     print("Original records:", len(df))
     print("Cleaned records:", len(data))
 

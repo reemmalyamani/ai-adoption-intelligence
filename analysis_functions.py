@@ -200,3 +200,41 @@ class AdoptionAnalysis(AnalysisTask):
             "experience": self.adoption_by_experience(),
             "role": self.adoption_by_role()
         }
+
+
+# 9. Perception analysis subclass
+class PerceptionAnalysis(AnalysisTask):
+
+    def overall_sentiment(self):
+        valid = self.data["AISent"].dropna()
+
+        if valid.empty:
+            raise ValueError("No valid AI sentiment responses.")
+
+        return (
+            valid.value_counts(normalize=True) * 100
+        ).round(2)
+
+    def perceived_accuracy(self):
+        valid = self.data["AIAcc"].dropna()
+
+        if valid.empty:
+            raise ValueError("No valid AI accuracy responses.")
+
+        return (
+            valid.value_counts(normalize=True) * 100
+        ).round(2)
+
+    def sentiment_by_accuracy(self):
+        return summarize_data(
+            self.data,
+            "AISent",
+            "AIAcc"
+        )
+
+    def run(self):
+        return {
+            "sentiment": self.overall_sentiment(),
+            "accuracy": self.perceived_accuracy(),
+            "relationship": self.sentiment_by_accuracy()
+        }

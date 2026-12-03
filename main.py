@@ -40,12 +40,19 @@ def main():
     df = load_data(DATA / "survey_results_public.csv")
     data = clean_data(df)
 
-    # Initialize and run the adoption and perception analyses
-    adoption_analysis = AdoptionAnalysis(data)
-    perception_analysis = PerceptionAnalysis(data)
+    # Initialize and run the analysis tasks
+    analysis_tasks = [
+    AdoptionAnalysis(data),
+    PerceptionAnalysis(data)
+    ]
 
-    adoption_results = adoption_analysis.run()
-    perception_results = perception_analysis.run()
+    analysis_results = {}
+
+    for task in analysis_tasks:
+        analysis_results[type(task).__name__] = task.run()
+
+    adoption_results = analysis_results["AdoptionAnalysis"]
+    perception_results = analysis_results["PerceptionAnalysis"]
 
     # Display AI perception analysis results
     print("\nOverall AI Sentiment:")
@@ -77,19 +84,40 @@ def main():
     perception_results["relationship"].to_csv(
     OUTPUTS / "sentiment_by_accuracy.csv"
     )
+    
+    pd.Series(
+    perception_results["trust_by_sentiment"],
+    name="Trust Percentage"
+    ).to_csv(
+    OUTPUTS / "trust_by_sentiment.csv"
+    )
 
+    # Inspect the original dataset
+    print("\nOriginal Dataset Information:")
+    print("Dataset shape:", df.shape)
 
+    print("\nColumn data types:")
+    print(df.dtypes)
+
+    print("\nDuplicate records:")
+    print(df.duplicated().sum())
+
+    print("\nMissing values before cleaning:")
+    print(df.isna().sum())
+
+    # Display cleaning results
+    print("\nData Cleaning Results:")
     print("Original records:", len(df))
     print("Cleaned records:", len(data))
+    print("Removed records:", len(df) - len(data))
 
-    print("\nMissing values:")
+    print("\nMissing values after cleaning:")
     print(data.isna().sum())
 
     data.to_csv(DATA / "cleaned_data.csv", index=False)
 
-    # Object-oriented analysis
-    analysis = AdoptionAnalysis(data)
-    results = analysis.run()
+    # Retrieve adoption analysis results
+    results = adoption_results
 
     overall = results["overall"]
     experience = results["experience"]

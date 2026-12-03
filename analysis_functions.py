@@ -232,9 +232,43 @@ class PerceptionAnalysis(AnalysisTask):
             "AIAcc"
         )
 
+    def trust_by_sentiment(self):
+        valid = self.data[
+            ["AISent", "AIAcc"]
+        ].dropna()
+
+        positive = valid["AISent"].isin([
+            "Favorable",
+            "Very favorable"
+        ])
+
+        negative = valid["AISent"].isin([
+            "Unfavorable",
+            "Very unfavorable"
+        ])
+
+        trusted = valid["AIAcc"].isin([
+            "Somewhat trust",
+            "Highly trust"
+        ])
+
+        positive_trust = np.mean(
+            trusted[positive].to_numpy()
+        ) * 100
+
+        negative_trust = np.mean(
+            trusted[negative].to_numpy()
+        ) * 100
+
+        return {
+            "Positive sentiment": round(positive_trust, 2),
+            "Negative sentiment": round(negative_trust, 2)
+        }
+
     def run(self):
         return {
             "sentiment": self.overall_sentiment(),
             "accuracy": self.perceived_accuracy(),
-            "relationship": self.sentiment_by_accuracy()
+            "relationship": self.sentiment_by_accuracy(),
+            "trust_by_sentiment": self.trust_by_sentiment()
         }

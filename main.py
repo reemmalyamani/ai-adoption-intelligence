@@ -51,12 +51,34 @@ def main():
     print("\nOverall AI Sentiment:")
     print(perception_results["sentiment"])
 
-    print("\nPerceived AI Accuracy:")
+    print("\nTrust in AI Output Accuracy:")
     print(perception_results["accuracy"])
 
     print("\nSentiment by Accuracy:")
     print(perception_results["relationship"])
-    
+
+    print("\nTrust by Sentiment:")
+    print(perception_results["trust_by_sentiment"])
+
+    # Save AI perception analysis results
+    OUTPUTS = Path("outputs")
+    OUTPUTS.mkdir(exist_ok=True)
+
+    perception_results["sentiment"].to_csv(
+    OUTPUTS / "overall_sentiment.csv",
+    header=["Percentage"]
+    )
+
+    perception_results["accuracy"].to_csv(
+    OUTPUTS / "trust_in_ai_accuracy.csv",
+    header=["Percentage"]
+    )
+
+    perception_results["relationship"].to_csv(
+    OUTPUTS / "sentiment_by_accuracy.csv"
+    )
+
+
     print("Original records:", len(df))
     print("Cleaned records:", len(data))
 
@@ -206,10 +228,68 @@ def main():
 
     save_chart("05_correlation_heatmap.png")
 
+# Chart 6: Overall AI sentiment
+    plt.figure(figsize=(10, 6))
+
+    ax = sns.barplot(
+        x=perception_results["sentiment"].values,
+        y=perception_results["sentiment"].index,
+        color="#4679A8"
+    )
+
+    ax.bar_label(
+        ax.containers[0], fmt="%.1f%%", padding=4
+    )
+
+    plt.title("Developers' Sentiment Toward AI Tools")
+    plt.xlabel("Percentage of responses (%)")
+    plt.ylabel("")
+    plt.xlim(0, 105)
+
+    save_chart("06_ai_sentiment.png")
+
+    # Chart 7: Perceived AI accuracy
+    plt.figure(figsize=(10, 6))
+
+    ax = sns.barplot(
+        x=perception_results["accuracy"].values,
+        y=perception_results["accuracy"].index,
+        color="#4679A8"
+    )
+
+    ax.bar_label(
+        ax.containers[0], fmt="%.1f%%", padding=4
+    )
+
+    plt.title("Developers' Trust in AI Output Accuracy")
+    plt.xlabel("Percentage of responses (%)")
+    plt.ylabel("")
+    plt.xlim(0, 105)
+
+    save_chart("07_trust_in_ai_accuracy.png")
+
+    # Chart 8: Sentiment by perceived accuracy
+    plt.figure(figsize=(11, 7))
+
+    sns.heatmap(
+        perception_results["relationship"],
+        annot=True,
+        fmt=".1f",
+        cmap="Blues",
+        linewidths=0.5
+    )
+
+    plt.title("AI Sentiment by Trust in Output Accuracy")
+    plt.xlabel("Perceived AI Accuracy")
+    plt.ylabel("AI Sentiment")
+
+    save_chart("08_sentiment_trust_heatmap.png")
+
+
     print("\nAnalysis completed successfully.")
     print("Results saved in outputs/")
     print("Charts saved in visualizations/")
-
+   
 
 if __name__ == "__main__":
     main()

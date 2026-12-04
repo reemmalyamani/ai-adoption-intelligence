@@ -10,7 +10,8 @@ from analysis_functions import (
     clean_data,
     analyze_experience,
     AdoptionAnalysis,
-    PerceptionAnalysis
+    PerceptionAnalysis,
+    group_sample_sizes,
 )
 
 
@@ -56,9 +57,7 @@ def main():
     print(df.isna().sum())
 
 
-    # ==========================================
-    # 2. DATA CLEANING
-    # ==========================================
+    #data cleaning
 
     data = clean_data(df)
 
@@ -72,10 +71,21 @@ def main():
 
     data.to_csv(DATA / "cleaned_data.csv", index=False)
 
+    # Count the valid responses in each comparison
+    comparisons = [
+        ("ExperienceGroup", "AISelect"),
+        ("DevType", "AISelect"),
+        ("ExperienceGroup", "AISent"),
+        ("DevType", "AISent")
+    ]
 
-    # ==========================================
-    # 3. OBJECT-ORIENTED ANALYSIS
-    # ==========================================
+    for group, target in comparisons:
+        counts = group_sample_sizes(data, group, target)
+        counts.to_csv(
+            OUTPUTS / f"sample_sizes_{group}_{target}.csv"
+        )
+
+    #oop analysis
 
     analysis_tasks = [
         AdoptionAnalysis(data),
@@ -92,9 +102,7 @@ def main():
     perception_results = analysis_results["PerceptionAnalysis"]
 
 
-    # ==========================================
-    # 4. AI ADOPTION ANALYSIS
-    # ==========================================
+   #AI adoption analysis
 
     overall = adoption_results["overall"]
     experience = adoption_results["experience"]
@@ -178,9 +186,7 @@ def main():
     )
 
 
-    # ==========================================
-    # 6. NUMPY NUMERICAL ANALYSIS
-    # ==========================================
+    #numrical analysis
 
     stats = analyze_experience(data)
 
@@ -206,9 +212,7 @@ def main():
     )
 
 
-    # ==========================================
-    # 7. DATA VISUALIZATIONS
-    # ==========================================
+   #data visualisation
 
     # Chart 1: Overall AI adoption
 

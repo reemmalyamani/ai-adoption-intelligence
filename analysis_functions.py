@@ -264,11 +264,25 @@ class PerceptionAnalysis(AnalysisTask):
             "Positive sentiment": round(positive_trust, 2),
             "Negative sentiment": round(negative_trust, 2)
         }
+def sentiment_by_experience(self):
+    return summarize_data(
+        self.data,
+        "ExperienceGroup",
+        "AISent"
+    )
 
-    def run(self):
-        return {
-            "sentiment": self.overall_sentiment(),
-            "accuracy": self.perceived_accuracy(),
-            "relationship": self.sentiment_by_accuracy(),
-            "trust_by_sentiment": self.trust_by_sentiment()
-        }
+def sentiment_by_role(self):
+    return summarize_data(
+        self.data,
+        "DevType",
+        "AISent"
+    )
+def run(self):
+    return {
+        "sentiment": self.overall_sentiment(),
+        "accuracy": self.perceived_accuracy(),
+        "relationship": self.sentiment_by_accuracy(),
+        "trust_by_sentiment": self.trust_by_sentiment(),
+        "sentiment_by_experience": self.sentiment_by_experience(),
+        "sentiment_by_role": self.sentiment_by_role()
+    }

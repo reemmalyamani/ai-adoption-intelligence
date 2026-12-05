@@ -69,7 +69,7 @@ def main():
     print("\nMissing values after cleaning:")
     print(data.isna().sum())
 
-    data.to_csv(DATA / "cleaned_data.csv", index=False)
+    data.to_csv(OUTPUTS / "cleaned_data.csv", index=False)
 
     # Count the valid responses in each comparison
     comparisons = [

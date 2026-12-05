@@ -260,7 +260,7 @@ def main():
     save_chart("02_adoption_by_experience.png")
 
 
-    # Chart 3: Adoption by developer role
+        # Chart 3: Adoption by developer role
 
     role_counts = data.dropna(
         subset=["DevType", "AISelect"]
@@ -270,32 +270,44 @@ def main():
         role_counts >= 100
     ].index
 
-    top_roles = (
-        roles.loc[
-            roles.index.intersection(eligible_roles),
-            "Yes"
-        ]
-        .nlargest(10)
-        .sort_values()
-    )
+    # Keep the five highest and five lowest roles
+    eligible_adoption = roles.loc[
+        roles.index.intersection(eligible_roles),
+        "Yes"
+    ]
 
-    if not top_roles.empty:
+    lowest = eligible_adoption.nsmallest(5)
+    highest = eligible_adoption.nlargest(5)
+
+    selected_roles = pd.concat([lowest, highest]).sort_values()
+
+    # Red for the lowest roles and blue for the highest roles
+    colors = [
+        "#C0504D" if role in lowest.index else "#4679A8"
+        for role in selected_roles.index
+    ]
+
+    if len(eligible_adoption) >= 10:
 
         plt.figure(figsize=(11, 7))
 
         ax = sns.barplot(
-            x=top_roles.values,
-            y=top_roles.index,
-            color="#4679A8"
+            x=selected_roles.values,
+            y=selected_roles.index,
+            hue=selected_roles.index,
+            palette=colors,
+            legend=False
         )
 
-        ax.bar_label(
-            ax.containers[0],
-            fmt="%.1f%%",
-            padding=4
-        )
+        # Each color is a separate group, so label every group
+        for container in ax.containers:
+            ax.bar_label(
+                container,
+                fmt="%.1f%%",
+                padding=4
+            )
 
-        plt.title("Top Developer Roles by AI Adoption")
+        plt.title("Highest and Lowest AI Adoption by Developer Role")
         plt.xlabel("Current AI users (%)")
         plt.ylabel("Developer Role")
         plt.xlim(0, 105)

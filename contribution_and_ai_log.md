@@ -24,7 +24,7 @@
 - Grouped summaries: `summarize_data()`, `group_sample_sizes()`.
 - NumPy analysis: `analyze_experience()` (2D array, vectorized means and differences, correlation matrix).
 - Base class `AnalysisTask` and the polymorphic loop in `main.py`.
-- Improved empty-subgroup handling: groups with no valid responses return NaN (not available) instead of 0%, to avoid misleading percentages.
+- Improved empty-subgroup handling: groups without valid responses are excluded from grouped summaries, while empty sentiment subgroups return NaN instead of 0%.
 - Research questions, overall analysis approach, and interpretation of results.
 - Integration and testing of `main.py` and `analysis.ipynb`.
 - Final report and presentation.
@@ -35,3 +35,4 @@
 |---|---|---|---|---|
 | Claude | Reviewing the report: proofreading, language correction, and checking the report against the project requirements | Grammar and wording corrections, and a list of requirement items missing or unclear in the report | Reviewed each suggestion and applied the corrections that matched our analysis; the findings and interpretations remained our own | Every number in the report was compared against the program's output CSV files in `outputs/` |
 | Claude | Final review of code, notebook and report against the project requirements | Identified missing files (empty log and license file, report not in package, cleaned data not saved to `outputs/`) | Wrote `data/source_and_license.md`; changed `main.py` to save cleaned data to `outputs/cleaned_data.csv`| Reran `main.py` and confirmed the numerical results were unchanged (array shape (51555, 2), correlation 0.9208) |
+| ChatGPT | Technical guidance and implementation support | Suggested approaches, provided code drafts and explanations, and assisted with debugging | Adapted the suggestions and applied relevant corrections | Tested the program using the original dataset and verified the results against the generated outputs |

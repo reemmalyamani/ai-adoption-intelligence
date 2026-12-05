@@ -97,10 +97,16 @@ Both subclasses override the `run()` method, demonstrating inheritance, method o
 | `main.py` | Runs the complete analysis pipeline |
 | `analysis_functions.py` | Reusable functions and analysis classes |
 | `analysis.ipynb` | Reproducible notebook with results and interpretations |
-| `data/` | Original and cleaned datasets |
-| `outputs/` | Statistical results and group sample sizes |
+| `data/` | Raw survey dataset (download separately) |
+| `data/source_and_license.md` | Dataset source, license and retrieval instructions |
+| `outputs/` | Cleaned dataset, statistical results and group sample sizes |
 | `visualizations/` | Generated figures |
 | `requirements.txt` | Project dependencies |
+| `report.pdf` | Final project report |
+| `contribution_and_ai_log.md` | Team contributions and AI usage log |
+
+
+**Note on file organization:** `analysis_functions.py` is equivalent to `analysis_tasks.py` in the course template. Figures are saved in `visualizations/` instead of `outputs/figures/`. Statistical results are stored in separate CSV files in `outputs/` instead of a single summary_results.csv file.
 
 ## Getting Started
 
@@ -154,7 +160,7 @@ Alternatively, open `analysis.ipynb` in Jupyter Notebook, select the appropriate
 
 [Stack Overflow Developer Survey 2024](https://survey.stackoverflow.co/2024/)
 
-The dataset is not included in this repository. Refer to the original publisher for applicable licensing and reuse conditions.
+The original dataset is not included in this repository. It is licensed under the Open Database License (ODbL) v1.0. See `data/source_and_license.md` for the dataset source, access date and reuse conditions.
 
 ## Contributors
 
@@ -162,6 +168,7 @@ The dataset is not included in this repository. Refer to the original publisher 
 - **Abeer Alsadhan** — AI Perception and Trust Analysis
 
 Developed as part of CSC216 — Programming with Python, King Saud University.
+
 ## Environment Versions
 
 - Python: 3.9.6

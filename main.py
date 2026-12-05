@@ -404,12 +404,38 @@ def main():
 
     plt.figure(figsize=(11, 7))
 
+    # Order the categories from negative to positive
+    sentiment_order = [
+        "Very unfavorable",
+        "Unfavorable",
+        "Indifferent",
+        "Unsure",
+        "Favorable",
+        "Very favorable"
+    ]
+
+    accuracy_order = [
+        "Highly distrust",
+        "Somewhat distrust",
+        "Neither trust nor distrust",
+        "Somewhat trust",
+        "Highly trust"
+    ]
+
+    heatmap_data = perception_results["relationship"].reindex(
+        index=sentiment_order,
+        columns=accuracy_order
+    )
+
     sns.heatmap(
-        perception_results["relationship"],
+        heatmap_data,
         annot=True,
         fmt=".1f",
         cmap="Blues",
-        linewidths=0.5
+        linewidths=0.5,
+        cbar_kws={
+            "label": "Percentage within sentiment group (%)"
+        }
     )
 
     plt.title("AI Sentiment by Trust in Output Accuracy")

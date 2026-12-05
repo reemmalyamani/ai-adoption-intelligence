@@ -155,6 +155,7 @@ Alternatively, open `analysis.ipynb` in Jupyter Notebook, select the appropriate
 - Missing responses lead to different sample sizes across analyses.
 - Open-ended experience categories are represented by approximate numerical values.
 - Observed relationships do not establish causation or directly measure productivity improvements.
+- The data quality checks identified 504 responses in which professional programming experience exceeded total programming experience. These records were retained to preserve the original survey responses. However, this inconsistency should be considered when interpreting experience-related statistics.
 
 ## Data Source
 
